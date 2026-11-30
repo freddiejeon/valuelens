@@ -17,12 +17,32 @@ img{max-width:100%;height:auto;display:block}
 :focus-visible{outline:2px solid var(--lamp-d);outline-offset:3px;border-radius:2px}
 footer :focus-visible,.btn:focus-visible,p>.go:focus-visible{outline-color:var(--lamp)}
 
+/* 상단 메뉴 (모든 페이지 공통): 종이 위 글자만, 지금 보는 메뉴는 등잔불 밑줄 */
+.nav{border-bottom:1px solid var(--ink);background:var(--paper)}
+.nav .in{max-width:1160px;margin:0 auto;padding:8px 24px 4px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 24px}
+.nav .logo{font-family:var(--serif);font-weight:700;font-size:19px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.nav .logo small{font-family:var(--serif);font-weight:400;font-style:italic;font-size:13px;color:var(--muted);margin-left:8px}
+.nav ul{position:relative;display:flex;flex-wrap:wrap;gap:0 22px;list-style:none;margin:0 0 0 auto;padding:0}
+.nav li{flex:none}
+.nav li a{display:inline-block;min-height:44px;min-width:44px;text-align:center;padding:8px 0 7px;font-size:15px;line-height:27px;color:var(--text);text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent}
+.nav li a:hover{color:var(--ink);border-bottom-color:var(--lamp)}
+.nav li a.on{color:var(--ink);font-weight:700;border-bottom:3px solid var(--lamp)}
+.nav .blog{color:#03803b;font-weight:700}
+/* 모바일: 메뉴는 한 줄로 두고 옆으로 밀어서 봄. 블로그는 오른쪽 끝에 늘 붙어 있고, 그 앞을 흐리게 해 메뉴가 더 있다는 것을 알림 */
+@media (max-width:600px){
+  .nav .in{display:block;padding:10px 0 0}
+  .nav .logo{display:inline-block;margin:0 18px;padding:4px 0}
+  .nav ul{flex-wrap:nowrap;overflow-x:auto;gap:0 20px;margin:0;padding:0 0 0 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .nav li:last-child{position:sticky;right:0;margin-left:-20px;padding:0 18px 0 44px;background:linear-gradient(90deg,rgba(246,244,239,0),rgba(246,244,239,.85) 24px,var(--paper) 40px)}
+  .nav ul::-webkit-scrollbar{display:none}
+}
+
 /* 머리 (종목 페이지와 목록 페이지): 신문 제호처럼 굵은 줄 두 개 */
 header{color:var(--ink);padding:18px 20px 0;background:none}
 header .in{max-width:720px;margin:0 auto;padding-bottom:22px;border-bottom:3px double var(--ink)}
 header a{display:inline-block;padding:10px 0;margin:-10px 0;color:var(--muted);text-decoration:none;font-family:var(--serif);font-size:14px}
 header a:hover{color:var(--ink)}
-header h1{font-family:var(--serif);font-weight:700;margin:18px 0 0;font-size:32px;line-height:1.35;letter-spacing:-.02em;color:var(--ink)}
+header h1{font-family:var(--serif);font-weight:700;margin:6px 0 0;font-size:32px;line-height:1.35;letter-spacing:-.02em;color:var(--ink)}
 
 main{max-width:760px;margin:0 auto;padding:22px 20px 48px}
 h2{font-family:var(--serif);color:var(--ink);font-size:22px;font-weight:700;line-height:1.45;margin:44px 0 12px;padding:0;border:0;letter-spacing:-.01em}

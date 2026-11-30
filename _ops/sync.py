@@ -10,6 +10,7 @@
   python3 _ops/sync.py done LOGNO...    # 처리 완료 표시 (state.json)
   python3 _ops/sync.py lists           # 강의, 모의펀드, ETF, 리포트 브리핑 목록 페이지 재생성 (/lecture/, /fund/, /etf/, /brief/)
   python3 _ops/sync.py llms            # llms.txt를 종목 페이지 목록으로 재생성 (auto.py 실행 때 자동)
+  python3 _ops/sync.py nav             # 모든 공개 페이지의 상단 메뉴를 NAV_ITEMS 기준으로 맞춤 (auto.py 실행 때 자동)
   python3 _ops/sync.py lint            # 종목 페이지 head 중복, canonical, 사이트맵 없는 주소 점검
 """
 import datetime as dt, html, json, os, re, sys, urllib.parse, urllib.request
@@ -169,6 +170,61 @@ def ensure_ga():
     return changed
 
 
+NAV_ITEMS = [  # (주소, 이름, 강조할 폴더). 메뉴를 바꾸면 여기만 고치고 `sync.py nav`를 실행
+    ("/stock/", "종목분석", "stock"),
+    ("/lecture/", "주식강의", "lecture"),
+    ("/fund/", "모의투자", "fund"),
+    ("/etf/", "ETF", "etf"),
+    ("/brief/", "리포트 브리핑", "brief"),
+    ("https://www.youtube.com/channel/UC_8D3zYDjXBb3jaqzlnoljQ", "영상", None),
+    ("https://www.threads.com/@freddie.valuelens", "스레드", None),
+    ("https://blog.naver.com/journk", "블로그", None),
+]
+# 모바일에서 메뉴 줄이 옆으로 밀릴 때 지금 보는 메뉴가 화면 안에 오도록 스크롤
+NAV_JS = ('<script>(function(){var u=document.querySelector(".nav ul"),a=u&&u.querySelector("[aria-current]");'
+          'if(a&&u.scrollWidth>u.clientWidth)u.scrollLeft=a.offsetLeft-u.clientWidth/2+a.offsetWidth/2})()</script>')
+
+
+def nav(active=None, exact=True):
+    """상단 메뉴 HTML. active는 강조할 폴더(stock 등), exact는 그 폴더의 목록 페이지 자체인지 여부."""
+    lis = []
+    for href, name, key in NAV_ITEMS:
+        attr = ' class="blog"' if name == "블로그" else ""
+        if active and key == active:
+            attr = f' class="on" aria-current="{"page" if exact else "true"}"'
+        lis.append(f'    <li><a{attr} href="{href}">{name}</a></li>')
+    return ('<nav class="nav" aria-label="주요 메뉴"><div class="in">\n'
+            '  <a class="logo" href="/">프레디의 가치망원경<small>Freddie\'s Value Lens</small></a>\n'
+            '  <ul>\n' + "\n".join(lis) + '\n  </ul>\n' + (NAV_JS + "\n" if active else "") + '</div></nav>')
+
+
+def ensure_nav():
+    """모든 공개 HTML의 상단 메뉴를 nav() 결과로 맞춤. 예전 머리의 사이트 이름 링크는 메뉴 로고로 대신함.
+    새 페이지가 메뉴 없이 만들어져도 자동으로 보완. 바꾼 파일 목록을 돌려줌."""
+    changed = []
+    for d, dirs, files in os.walk(ROOT):
+        dirs[:] = [x for x in dirs if not x.startswith((".", "_"))]
+        for f in files:
+            if not f.endswith(".html"):
+                continue
+            path = os.path.join(d, f)
+            rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+            folder = rel.split("/")[0] if "/" in rel else None
+            menu = nav(folder, exact=rel.endswith("index.html"))
+            s = open(path, encoding="utf-8").read()
+            t = re.sub(r'<header><div class="in"><a href="/">[^<]*</a>', '<header><div class="in">', s, count=1)
+            if re.search(r'<nav class="nav".*?</nav>', t, flags=re.S):
+                t = re.sub(r'<nav class="nav".*?</nav>', lambda _: menu, t, count=1, flags=re.S)
+            elif re.search(r'<body[^>]*>\n', t):
+                t = re.sub(r'(<body[^>]*>\n)', lambda m: m.group(1) + menu + "\n", t, count=1)
+            else:
+                continue
+            if t != s:
+                open(path, "w", encoding="utf-8", newline="\n").write(t)
+                changed.append(rel)
+    return changed
+
+
 def lint():
     """종목 페이지 head 중복(다른 페이지 head를 통째로 복사한 경우)과 사이트맵의 없는 주소를 찾음. 문제 목록을 돌려줌."""
     probs = []
@@ -295,7 +351,8 @@ def lists(posts=None):
 </script>
 </head>
 <body>
-<header><div class="in"><a href="/">프레디의 가치망원경 Freddie's Value Lens</a><h1>{sec['title']}</h1></div></header>
+{nav(slug)}
+<header><div class="in"><h1>{sec['title']}</h1></div></header>
 <main>
 <p class="note">글 {len(ps)}편 / 최근 글 {upd.replace('-', '.')} / 네이버 블로그 목록을 매일 한 번 옮겨 옵니다</p>
 <p>{sec['intro']}</p>
@@ -341,6 +398,9 @@ def main():
     elif cmd == "ga":
         for f in ensure_ga():
             print("GA 태그 추가:", f)
+    elif cmd == "nav":
+        for f in ensure_nav():
+            print("메뉴 갱신:", f)
     elif cmd == "llms":
         llms()
     elif cmd == "lint":

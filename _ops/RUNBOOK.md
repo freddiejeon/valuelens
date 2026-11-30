@@ -40,6 +40,7 @@
 ## 3. 새 종목 페이지
 - 파일명 `stock/종목코드.html`, 기존 종목 페이지와 같은 틀(제목, 질문형 소제목 3개, 구조화 데이터, 하단 투자 권유 아님 안내)
 - head의 스타일 부분은 고정 틀을 쓰지 말고 main에 있는 기존 종목 페이지 head에서 그대로 복사함. 디자인 개편(PR #2) 병합 후에는 인라인 style 블록 대신 링크 묶음(og:image, theme-color, 고운바탕(Gowun Batang) 폰트, /assets/site.css)을 씀
+- body 바로 다음의 상단 메뉴(`<nav class="nav">`)는 `python3 _ops/sync.py nav`로 넣음(auto.py 실행 때도 자동 보완). 머리는 `<header><div class="in"><h1>제목</h1></div></header>`만 씀. 메뉴 항목을 바꿀 때는 sync.py의 NAV_ITEMS만 고치고 같은 명령을 실행
 - head 맨 앞(`<head>` 바로 다음)의 구글 애널리틱스 태그 두 줄도 기존 페이지에서 그대로 복사함. 빠뜨려도 `python3 _ops/sync.py ga`(auto.py 실행 때 자동)가 보완함
 - 「OO은 어떤 회사인가요?」는 블로그 원문(그 종목의 글들)에 근거가 있는 내용만 씀. 원문에 없는 일반 정보는 쓰지 않음 (검토 없이 반영하므로)
 - head를 복사할 때 다른 종목의 title, description, canonical, og, JSON-LD까지 딸려 오지 않게 함. 디자인 링크 묶음은 `python3 -c "import sys; sys.path.insert(0,'_ops'); import sync; print(sync.head_links())"` 출력만 붙임 (2026.11.28 현대엘리베이터 등 4곳에 SK하이닉스 head가 통째로 들어가 canonical이 000660을 가리킨 사고가 있었음)
