@@ -442,6 +442,9 @@ def run(a):
     ga = sync.ensure_ga()
     if ga:
         log.append(f"- GA 태그 보완: {', '.join(ga)}")
+    menu = sync.ensure_nav()
+    if menu:
+        log.append(f"- 상단 메뉴 보완: {', '.join(menu)}")
     # git()이 출력 앞뒤 공백을 지워 첫 줄의 " M"이 "M"이 되므로 l[3:]로 자르면 앞글자가 잘림(/tf/, /rief/ 사고). 상태 칸을 공백 기준으로 떼어냄
     changed = [l.split(maxsplit=1)[1] for l in git("status", "--porcelain").splitlines()]
     urls = [f"https://valuelens.kr/{f.split('/')[0]}/" for f in changed if f.endswith("/index.html")]
