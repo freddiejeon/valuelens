@@ -133,15 +133,19 @@ def indexnow(urls):
 SECTIONS = {
     "lecture": {"cat": "18", "name": "주식투자 강의", "title": "주린이 주식투자 강의 목록",
                 "desc": "가치투자자 프레디의 주린이 주식투자 강의와 특강 전체 목록. 각 강의는 네이버 블로그 원문에서 읽을 수 있습니다.",
+                "meta": "주식을 처음 시작하는 분을 위한 강의 목록입니다. PER과 PBR, 재무제표 읽기, DCF와 S-RIM으로 적정주가 구하기, 배당과 ETF, 손절 기준까지 1강부터 차례로 따라올 수 있게 정리했습니다.",  # meta description, og:description 전용 (JSON-LD는 desc 유지)
                 "intro": "주식을 처음 시작하는 분을 위한 강의와 특강을 최근 순으로 모았습니다. 제목을 누르면 네이버 블로그 원문으로 이동합니다."},
     "fund": {"cat": "19", "name": "모의투자", "title": "모의펀드 「프레디 가치망원경 1호」 운용보고 목록",
              "desc": "1억원 모의펀드 「프레디 가치망원경 1호」의 주간 운용보고와 매매보고서 전체 목록. 원문은 네이버 블로그에서 읽을 수 있습니다.",
+             "meta": "2026년 10월 1억원으로 시작한 모의펀드 「프레디 가치망원경 1호」의 주간 운용보고와 매매보고서 목록입니다. 매주 기준가와 주간 수익률, 종목 편입과 매도, 분할매수 내역, 투자위원회 회의록과 운용 원칙을 기록합니다.",  # meta description, og:description 전용 (JSON-LD는 desc 유지)
              "intro": "1억원으로 시작한 모의펀드 「프레디 가치망원경 1호」의 운용보고와 매매보고서를 최근 순으로 모았습니다. 제목을 누르면 네이버 블로그 원문으로 이동합니다."},
     "etf": {"cat": "13", "name": "ETF 투자", "title": "ETF 투자 글 목록",
             "desc": "가치투자자 프레디의 ETF 분석과 투자 이야기 전체 목록. 원문은 네이버 블로그에서 읽을 수 있습니다.",
+            "meta": "ETF 입문자와 IRP, 퇴직연금 계좌를 굴리는 분을 위한 글 목록입니다. 나스닥100과 S&P500 장기 비교, TDF와 IRP 장기투자, 중국 반도체 ETF 분석, 액티브 ETF 수수료, 퇴직연금 ETF 모의투자 기록을 모았습니다.",  # meta description, og:description 전용 (JSON-LD는 desc 유지)
             "intro": "여러 종목을 한 바구니에 담는 ETF를 분석한 글을 최근 순으로 모았습니다. 제목을 누르면 네이버 블로그 원문으로 이동합니다."},
     "brief": {"cat": "25", "name": "증권사 리포트 브리핑", "title": "증권사 리포트 브리핑 목록",
               "desc": "그날 나온 증권사 리포트를 가치투자자 프레디가 요약하고 정리한 「증권사 리포트 브리핑」 전체 목록. 원문은 네이버 블로그에서 읽을 수 있습니다.",
+              "meta": "그날 나온 증권사 리포트를 읽고 시장 전망, 금리와 환율, 섹터 흐름, 눈에 띈 종목을 요약한 「증권사 리포트 브리핑」 목록입니다. 매일 쓰는 종합 브리핑과 리포트 한 편을 깊이 읽은 글이 함께 있습니다.",  # meta description, og:description 전용 (JSON-LD는 desc 유지)
               "intro": "그날 나온 증권사 리포트를 읽고 시장 전망, 금리와 환율, 섹터, 눈에 띈 종목을 요약한 브리핑을 최근 순으로 모았습니다. 리포트 원문은 싣지 않고 출처만 밝힙니다. 제목을 누르면 네이버 블로그 원문으로 이동합니다."},
 }
 
@@ -339,10 +343,10 @@ def lists(posts=None):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{sec['title']} | 프레디의 가치망원경</title>
-<meta name="description" content="{esc(sec['desc'])}">
+<meta name="description" content="{esc(sec.get('meta', sec['desc']))}">
 <link rel="canonical" href="{url}">
 <meta property="og:title" content="{sec['title']} | 프레디의 가치망원경">
-<meta property="og:description" content="{esc(sec['desc'])}">
+<meta property="og:description" content="{esc(sec.get('meta', sec['desc']))}">
 <meta property="og:url" content="{url}">
 <meta property="og:type" content="website">
 {links}

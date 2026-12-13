@@ -209,6 +209,17 @@ def key_facts(s, out):
     return s.replace("<h2>지금까지 판단은 어떻게 바뀌었나?</h2>", sec + "<h2>지금까지 판단은 어떻게 바뀌었나?</h2>", 1)
 
 
+def trim_desc(t, limit=150):
+    """설명 문구가 limit자를 넘으면 limit자 안의 마지막 마침표(문장 끝)에서 자름. 마침표가 없으면 그대로 둠."""
+    if len(t) <= limit:
+        return t
+    cut = max(i for i, c in enumerate(t[:limit]) if c == ".") if "." in t[:limit] else -1
+    # 숫자 사이 점(예: 2026.11.20, 106.5)은 문장 끝이 아니므로 건너뜀
+    while cut > 0 and (t[cut - 1].isdigit() and cut + 1 < len(t) and t[cut + 1].isdigit()):
+        cut = t.rfind(".", 0, cut)
+    return t[:cut + 1] if cut > 0 else t
+
+
 def update_stock_page(code, post, out, card_only=False):
     """stock/{code}.html 에 새 글을 반영. 바꾼 파일 목록을 돌려준다."""
     p = f"stock/{code}.html"
@@ -239,6 +250,7 @@ def update_stock_page(code, post, out, card_only=False):
                 f"12개월 목표주가 {int(out['목표주가']):,}원(필자 계산), KRX 종가 {int(out['종가']):,}원({out['종가일'].replace('-', '.')}).")
     else:
         desc = re.sub(r"글 \d+편", f"글 {n}편", html.unescape(old_desc))
+    desc = trim_desc(desc)
     s = s.replace(f'<meta name="description" content="{old_desc}">', f'<meta name="description" content="{html.escape(desc)}">')
     s = re.sub(r'<meta property="og:description" content="[^"]*">', lambda _: f'<meta property="og:description" content="{html.escape(desc)}">', s)
 
