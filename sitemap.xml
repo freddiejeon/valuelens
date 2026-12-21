@@ -2,11 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://valuelens.kr/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://valuelens.kr/stock/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://valuelens.kr/stock/005935</loc>
@@ -179,5 +179,9 @@
   <url>
     <loc>https://valuelens.kr/stock/192440</loc>
     <lastmod>2026-12-20</lastmod>
+  </url>
+  <url>
+    <loc>https://valuelens.kr/stock/012330</loc>
+    <lastmod>2026-12-21</lastmod>
   </url>
 </urlset>
