@@ -197,7 +197,7 @@ def ymd_kor(s):
 
 def key_facts(s, out):
     """최신 판단 상자 맨 앞의 한 줄 답, 핵심 수치 표, 「지금 사도 되나요?」 문단을 넣거나 바꿈."""
-    name = re.search(r"<h1>(.*?)\(\d{6}\) 분석 모음</h1>", s).group(1)
+    name = re.search(r"<h1>(.*?)\((?:\d{6}|[A-Z]{1,5})\) 분석 모음</h1>", s).group(1)
     s = re.sub(r'<div class="box">(<p class="answer">.*?</p>)?',
                lambda _: f'<div class="box"><p class="answer">한 줄 답: {html.escape(clean(out["한줄답"]))}</p>', s, count=1, flags=re.S)
     rows = "\n".join(f'<tr><td>{html.escape(clean(r["항목"]))}</td><td class="n">{html.escape(clean(r["수치"]))}</td><td class="src">{html.escape(clean(r["출처"]))}</td></tr>'
@@ -244,8 +244,8 @@ def update_stock_page(code, post, out, card_only=False):
 
     # 설명 문구 (meta, og, JSON-LD)
     old_desc = re.search(r'<meta name="description" content="([^"]*)">', s).group(1)
-    name = re.search(r"<h1>(.*?)\(\d{6}\) 분석 모음</h1>", s).group(1)
-    if not card_only and out.get("목표주가") and out.get("종가") and out.get("종가일"):
+    name = re.search(r"<h1>(.*?)\((?:\d{6}|[A-Z]{1,5})\) 분석 모음</h1>", s).group(1)
+    if not card_only and re.fullmatch(r"\d{6}", code) and out.get("목표주가") and out.get("종가") and out.get("종가일"):
         desc = (f"{name}({code}) 가치투자 분석 글 {n}편의 핵심 요약과 최신 판단. {ymd_kor(out['기준일'])} 기준 {clean(out['의견'])}, "
                 f"12개월 목표주가 {int(out['목표주가']):,}원(필자 계산), KRX 종가 {int(out['종가']):,}원({out['종가일'].replace('-', '.')}).")
     else:
@@ -290,7 +290,7 @@ def update_stock_page(code, post, out, card_only=False):
 # ---------- 분류 ----------
 def stock_names():
     idx = rd("stock/index.html")
-    return {m.group(2): m.group(1) for m in re.finditer(r'<a href="/stock/(\d{6})">([^<(]+)\(\d{6}\)</a>', idx)}
+    return {m.group(2): m.group(1) for m in re.finditer(r'<a href="/stock/(\d{6}|[A-Z]{1,5})">([^<(]+)\((?:\d{6}|[A-Z]{1,5})\)</a>', idx)}
 
 
 def plan(posts):
@@ -311,6 +311,15 @@ def plan(posts):
             else:
                 hit = [c for n, c in names.items() if n in p["title"]]
                 jobs.append(("cards", p, hit) if hit else ("pending", p, "제목에 종목코드 없음, 페이지 있는 종목 없음: Claude 확인(새 종목 페이지 또는 해당 없음)"))
+        elif cat == "17":
+            # 기타 카테고리의 미국 종목 글: 제목의 (티커)로 stock/티커.html 에 반영 (2026.12.22 프레디 결정, 첫 사례 MU)
+            tickers = re.findall(r"\(([A-Z]{1,5})\)", p["title"])
+            if len(tickers) == 1 and os.path.exists(os.path.join(ROOT, "stock", f"{tickers[0]}.html")):
+                jobs.append(("stock", p, tickers[0]))
+            elif len(tickers) == 1:
+                jobs.append(("pending", p, f"새 해외 종목 페이지 필요({tickers[0]}): Claude 작업"))
+            else:
+                jobs.append(("pending", p, f"카테고리 {cat}({p['categoryName']}) 제목에 티커 없음: Claude 확인"))
         else:
             jobs.append(("pending", p, f"카테고리 {cat}({p['categoryName']}) 처리 규칙 없음"))
     return jobs

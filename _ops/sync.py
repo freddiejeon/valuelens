@@ -229,16 +229,20 @@ def ensure_nav():
     return changed
 
 
+# 종목 페이지 파일 이름: 국내 6자리 코드(000660.html) 또는 미국 티커(MU.html, 2026.12.22 프레디 결정)
+STOCK_FILE = r"(\d{6}|[A-Z]{1,5})\.html"
+
+
 def lint():
     """종목 페이지 head 중복(다른 페이지 head를 통째로 복사한 경우)과 사이트맵의 없는 주소를 찾음. 문제 목록을 돌려줌."""
     probs = []
     for f in sorted(os.listdir(os.path.join(ROOT, "stock"))):
-        if not re.fullmatch(r"\d{6}\.html", f):
+        if not re.fullmatch(STOCK_FILE, f):
             continue
         s = open(os.path.join(ROOT, "stock", f), encoding="utf-8").read()
         head = s[:s.find("</head>")]
         canon = re.findall(r'<link rel="canonical" href="([^"]+)">', head)
-        if head.count("<title>") != 1 or canon != [f"https://valuelens.kr/stock/{f[:6]}"]:
+        if head.count("<title>") != 1 or canon != [f"https://valuelens.kr/stock/{f[:-5]}"]:
             probs.append(f"stock/{f}: head에 title {head.count('<title>')}개, canonical {canon}")
     for u in re.findall(r"<loc>https://valuelens\.kr/([^<]*)</loc>", open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8").read()):
         if not os.path.exists(local_path(u)):
@@ -281,10 +285,10 @@ def llms():
     """llms.txt를 stock 폴더의 종목 페이지 목록으로 다시 만듦. 바뀌면 True."""
     rows = []
     for f in os.listdir(os.path.join(ROOT, "stock")):
-        if re.fullmatch(r"\d{6}\.html", f):
+        if re.fullmatch(STOCK_FILE, f):
             s = open(os.path.join(ROOT, "stock", f), encoding="utf-8").read()
             name = html.unescape(re.search(r"<title>([^<]+)", s).group(1)).split(" 주가")[0]
-            rows.append((name, f[:6]))
+            rows.append((name, f[:-5]))
     body = "\n".join(f"- [{n} 분석 모음](https://valuelens.kr/stock/{c}): 최신 판단과 지금까지의 분석 글 목록" for n, c in sorted(rows))
     txt = (LLMS_HEAD + body + "\n" + LLMS_TAIL).replace("·", ", ")
     p = os.path.join(ROOT, "llms.txt")
