@@ -308,6 +308,13 @@ def plan(posts):
                     jobs.append(("stock", p, code))
                 else:
                     jobs.append(("pending", p, f"새 종목 페이지 필요({code}): Claude 작업"))
+            elif len(re.findall(r"\(([A-Z]{1,5})\)", p["title"])) == 1:
+                # 종목분석 카테고리의 미국 종목 글(예: 엔비디아(NVDA)): stock/티커.html (2026.12.22)
+                tk = re.findall(r"\(([A-Z]{1,5})\)", p["title"])[0]
+                if os.path.exists(os.path.join(ROOT, "stock", f"{tk}.html")):
+                    jobs.append(("stock", p, tk))
+                else:
+                    jobs.append(("pending", p, f"새 해외 종목 페이지 필요({tk}): Claude 작업"))
             else:
                 hit = [c for n, c in names.items() if n in p["title"]]
                 jobs.append(("cards", p, hit) if hit else ("pending", p, "제목에 종목코드 없음, 페이지 있는 종목 없음: Claude 확인(새 종목 페이지 또는 해당 없음)"))
