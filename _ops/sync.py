@@ -11,6 +11,7 @@
   python3 _ops/sync.py lists           # 강의, 모의펀드, ETF, 리포트 브리핑 목록 페이지 재생성 (/lecture/, /fund/, /etf/, /brief/)
   python3 _ops/sync.py llms            # llms.txt를 종목 페이지 목록으로 재생성 (auto.py 실행 때 자동)
   python3 _ops/sync.py nav             # 모든 공개 페이지의 상단 메뉴를 NAV_ITEMS 기준으로 맞춤 (auto.py 실행 때 자동)
+  python3 _ops/sync.py author          # 종목 페이지 구조화 데이터의 글쓴이에 채널 주소(sameAs)를 넣음 (auto.py 실행 때 자동)
   python3 _ops/sync.py lint            # 종목 페이지 head 중복, canonical, 사이트맵 없는 주소 점검
 """
 import datetime as dt, html, json, os, re, sys, urllib.parse, urllib.request
@@ -233,8 +234,50 @@ def ensure_nav():
 STOCK_FILE = r"(\d{6}|[A-Z]{1,5})\.html"
 
 
+# 글쓴이 채널. 첫 화면(index.html) 구조화 데이터의 Person sameAs와 같은 값
+AUTHOR_ID = "https://valuelens.kr/#freddie"
+AUTHOR_SAME_AS = [
+    "https://blog.naver.com/journk",
+    "https://www.threads.com/@freddie.valuelens",
+    "https://www.youtube.com/channel/UC_8D3zYDjXBb3jaqzlnoljQ",
+]
+LD_JSON = re.compile(r'(<script type="application/ld\+json">\n)(.*?)(\n</script>)', re.S)
+
+
+def page_author(ld):
+    """종목 페이지 구조화 데이터에서 페이지 글쓴이(Person)를 돌려줌. 없으면 None."""
+    for node in ld.get("@graph", []):
+        a = node.get("author")
+        if isinstance(a, dict) and a.get("@id") == AUTHOR_ID:
+            return a
+    return None
+
+
+def ensure_author():
+    """종목 페이지의 글쓴이 sameAs를 AUTHOR_SAME_AS로 맞춤. 새 페이지가 빠뜨려도 자동으로 보완. 바꾼 파일 목록을 돌려줌."""
+    changed = []
+    for f in sorted(os.listdir(os.path.join(ROOT, "stock"))):
+        if not re.fullmatch(STOCK_FILE, f):
+            continue
+        path = os.path.join(ROOT, "stock", f)
+        s = open(path, encoding="utf-8").read()
+        m = LD_JSON.search(s)
+        try:
+            ld = json.loads(m.group(2)) if m else {}
+        except ValueError:
+            continue  # 깨진 JSON은 lint가 알림
+        a = page_author(ld)
+        if a is None or a.get("sameAs") == AUTHOR_SAME_AS:
+            continue
+        a["sameAs"] = list(AUTHOR_SAME_AS)
+        s = s[:m.start(2)] + json.dumps(ld, ensure_ascii=False, indent=1) + s[m.end(2):]
+        open(path, "w", encoding="utf-8", newline="\n").write(s)
+        changed.append(f"stock/{f}")
+    return changed
+
+
 def lint():
-    """종목 페이지 head 중복(다른 페이지 head를 통째로 복사한 경우)과 사이트맵의 없는 주소를 찾음. 문제 목록을 돌려줌."""
+    """종목 페이지 head 중복(다른 페이지 head를 통째로 복사한 경우), 글쓴이 sameAs 누락, 사이트맵의 없는 주소를 찾음. 문제 목록을 돌려줌."""
     probs = []
     for f in sorted(os.listdir(os.path.join(ROOT, "stock"))):
         if not re.fullmatch(STOCK_FILE, f):
@@ -244,6 +287,13 @@ def lint():
         canon = re.findall(r'<link rel="canonical" href="([^"]+)">', head)
         if head.count("<title>") != 1 or canon != [f"https://valuelens.kr/stock/{f[:-5]}"]:
             probs.append(f"stock/{f}: head에 title {head.count('<title>')}개, canonical {canon}")
+        m = LD_JSON.search(head)
+        try:
+            a = page_author(json.loads(m.group(2))) if m else None
+        except ValueError:
+            a = None
+        if a is None or a.get("sameAs") != AUTHOR_SAME_AS:
+            probs.append(f"stock/{f}: 구조화 데이터 글쓴이에 채널 주소(sameAs) 없음")
     for u in re.findall(r"<loc>https://valuelens\.kr/([^<]*)</loc>", open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8").read()):
         if not os.path.exists(local_path(u)):
             probs.append(f"sitemap.xml: 없는 주소 /{u}")
@@ -409,6 +459,9 @@ def main():
     elif cmd == "nav":
         for f in ensure_nav():
             print("메뉴 갱신:", f)
+    elif cmd == "author":
+        for f in ensure_author():
+            print("글쓴이 채널 추가:", f)
     elif cmd == "llms":
         llms()
     elif cmd == "lint":
