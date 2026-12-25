@@ -90,7 +90,7 @@
   </url>
   <url>
     <loc>https://valuelens.kr/fund/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://valuelens.kr/etf/</loc>
@@ -194,6 +194,10 @@
   </url>
   <url>
     <loc>https://valuelens.kr/stock/053610</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://valuelens.kr/stock/284740</loc>
     <lastmod>2026-12-25</lastmod>
   </url>
 </urlset>
