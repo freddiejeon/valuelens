@@ -246,8 +246,9 @@ def update_stock_page(code, post, out, card_only=False):
     old_desc = re.search(r'<meta name="description" content="([^"]*)">', s).group(1)
     name = re.search(r"<h1>(.*?)\((?:\d{6}|[A-Z]{1,5})\) 분석 모음</h1>", s).group(1)
     if not card_only and re.fullmatch(r"\d{6}", code) and out.get("목표주가") and out.get("종가") and out.get("종가일"):
-        desc = (f"{name}({code}) 가치투자 분석 글 {n}편의 핵심 요약과 최신 판단. {ymd_kor(out['기준일'])} 기준 {clean(out['의견'])}, "
-                f"12개월 목표주가 {int(out['목표주가']):,}원(필자 계산), KRX 종가 {int(out['종가']):,}원({out['종가일'].replace('-', '.')}).")
+        desc = (f"{name} 주가, 지금 사도 될까요? {ymd_kor(out['기준일'])} 기준 {clean(out['의견'])}, "
+                f"12개월 목표주가 {int(out['목표주가']):,}원(필자 계산), KRX 종가 {int(out['종가']):,}원({out['종가일'].replace('-', '.')}). "
+                f"판단의 근거와 바뀔 조건을 분석 글 {n}편으로 정리했습니다.")
     else:
         desc = re.sub(r"글 \d+편", f"글 {n}편", html.unescape(old_desc))
     desc = trim_desc(desc)
