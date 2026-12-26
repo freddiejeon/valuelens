@@ -46,7 +46,18 @@ def push(*a, tries=3, wait=30):
         except RuntimeError as e:
             if i == tries - 1:
                 raise
-            print(f"push 실패 {i + 1}회, {wait * (i + 1)}초 뒤 다시 시도: {str(e).splitlines()[0]}")
+            msg = str(e)
+            # 클라우드 점검 등이 먼저 main에 push해 거절된 경우: 받아서 rebase한 뒤 다시 push (2026.12.26)
+            if "main" in a and ("fetch first" in msg or "non-fast-forward" in msg or "rejected" in msg):
+                print(f"push 거절 {i + 1}회, origin/main을 받아 rebase한 뒤 다시 시도")
+                git("fetch", "origin")
+                try:
+                    git("rebase", "origin/main")
+                except RuntimeError:
+                    git("rebase", "--abort", check=False)
+                    raise RuntimeError("push 거절 뒤 rebase 충돌, 다음 실행에서 다시 만듦: " + msg.splitlines()[0])
+                continue
+            print(f"push 실패 {i + 1}회, {wait * (i + 1)}초 뒤 다시 시도: {msg.splitlines()[0]}")
             time.sleep(wait * (i + 1))
 
 
