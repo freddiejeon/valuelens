@@ -21,6 +21,7 @@
 - [DMS(068790) 분석 모음](https://valuelens.kr/stock/068790): 최신 판단과 지금까지의 분석 글 목록
 - [F&F(383220) 분석 모음](https://valuelens.kr/stock/383220): 최신 판단과 지금까지의 분석 글 목록
 - [LX세미콘(108320) 분석 모음](https://valuelens.kr/stock/108320): 최신 판단과 지금까지의 분석 글 목록
+- [NAVER(035420) 분석 모음](https://valuelens.kr/stock/035420): 최신 판단과 지금까지의 분석 글 목록
 - [SK하이닉스(000660) 분석 모음](https://valuelens.kr/stock/000660): 최신 판단과 지금까지의 분석 글 목록
 - [구글(GOOGL) 분석 모음](https://valuelens.kr/stock/GOOGL): 최신 판단과 지금까지의 분석 글 목록
 - [기아(000270) 분석 모음](https://valuelens.kr/stock/000270): 최신 판단과 지금까지의 분석 글 목록
