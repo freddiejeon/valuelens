@@ -23,6 +23,7 @@
 - [LX세미콘(108320) 분석 모음](https://valuelens.kr/stock/108320): 최신 판단과 지금까지의 분석 글 목록
 - [NAVER(035420) 분석 모음](https://valuelens.kr/stock/035420): 최신 판단과 지금까지의 분석 글 목록
 - [SK하이닉스(000660) 분석 모음](https://valuelens.kr/stock/000660): 최신 판단과 지금까지의 분석 글 목록
+- [강원랜드(035250) 분석 모음](https://valuelens.kr/stock/035250): 최신 판단과 지금까지의 분석 글 목록
 - [구글(GOOGL) 분석 모음](https://valuelens.kr/stock/GOOGL): 최신 판단과 지금까지의 분석 글 목록
 - [기아(000270) 분석 모음](https://valuelens.kr/stock/000270): 최신 판단과 지금까지의 분석 글 목록
 - [다우데이타(032190) 분석 모음](https://valuelens.kr/stock/032190): 최신 판단과 지금까지의 분석 글 목록
@@ -34,6 +35,7 @@
 - [디바이스(187870) 분석 모음](https://valuelens.kr/stock/187870): 최신 판단과 지금까지의 분석 글 목록
 - [마이크론(MU) 분석 모음](https://valuelens.kr/stock/MU): 최신 판단과 지금까지의 분석 글 목록
 - [비에이치(090460) 분석 모음](https://valuelens.kr/stock/090460): 최신 판단과 지금까지의 분석 글 목록
+- [삼성SDI(006400) 분석 모음](https://valuelens.kr/stock/006400): 최신 판단과 지금까지의 분석 글 목록
 - [삼성전자우(005935) 분석 모음](https://valuelens.kr/stock/005935): 최신 판단과 지금까지의 분석 글 목록
 - [삼지전자(037460) 분석 모음](https://valuelens.kr/stock/037460): 최신 판단과 지금까지의 분석 글 목록
 - [슈피겐코리아(192440) 분석 모음](https://valuelens.kr/stock/192440): 최신 판단과 지금까지의 분석 글 목록
