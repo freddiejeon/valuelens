@@ -6,7 +6,7 @@
   </url>
   <url>
     <loc>https://valuelens.kr/stock/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://valuelens.kr/stock/005935</loc>
@@ -227,5 +227,9 @@
   <url>
     <loc>https://valuelens.kr/stock/006400</loc>
     <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://valuelens.kr/stock/AMZN</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
 </urlset>
